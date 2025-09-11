@@ -26,10 +26,8 @@ import com.ldlywt.note.ui.page.main.MainScreen
 import com.ldlywt.note.ui.page.search.SearchPage
 import com.ldlywt.note.ui.page.settings.ExplorePage
 import com.ldlywt.note.ui.page.settings.GalleryPage
-import com.ldlywt.note.ui.page.settings.MoreInfoPage
 import com.ldlywt.note.ui.page.share.SharePage
 import com.ldlywt.note.ui.page.tag.LocationDetailPage
-import com.ldlywt.note.ui.page.tag.LocationListPage
 import com.ldlywt.note.ui.page.tag.TagDetailPage
 import com.ldlywt.note.ui.page.tag.TagListPage
 import com.ldlywt.note.ui.page.tag.YearDetailPage
@@ -138,12 +136,7 @@ fun NavHostContainer(
         composable<Screen.DataCloudConfig> {
             DataCloudConfigPage(navController = navController)
         }
-        composable<Screen.LocationList> {
-            LocationListPage(navHostController = navController)
-        }
-        composable<Screen.MoreInfo> {
-            MoreInfoPage(navController = navController)
-        }
+
 
         composable<Screen.TagDetail> { navBackStackEntry ->
             val args = navBackStackEntry.toRoute<Screen.TagDetail>()

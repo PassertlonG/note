@@ -48,9 +48,4 @@ sealed class Screen {
     @Serializable
     data class PictureDisplay(val pathList: List<String>, val curIndex: Int) : Screen()
 
-    @Serializable
-    object MoreInfo : Screen()
-
-    @Serializable
-    object LocationList : Screen()
 }

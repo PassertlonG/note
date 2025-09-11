@@ -1,8 +1,6 @@
 package com.ldlywt.note.component
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Card
@@ -33,14 +29,13 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.ldlywt.note.bean.Note
 import com.ldlywt.note.bean.NoteShowBean
-import com.ldlywt.note.bean.Tag
 import com.ldlywt.note.ui.page.router.Screen
 import com.ldlywt.note.utils.toTime
 import com.moriafly.salt.ui.SaltTheme
 import dev.jeziellago.compose.markdowntext.MarkdownText
 
 enum class NoteCardFrom {
-    SEARCH, TAG_DETAIL, COMMON, SHARE
+    SEARCH, TAG_DETAIL, COMMON
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -75,13 +70,9 @@ fun NoteCard(noteShowBean: NoteShowBean, navHostController: NavHostController, m
                         navHostController.navigate(Screen.TagDetail(it))
                     }
                 })
-            if (note.attachments.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                ImageCard(note, navHostController)
-            }
             Spacer(modifier = Modifier.height(8.dp))
-            locationAndTimeText(note.createTime.toTime(), modifier = Modifier.padding(start = 2.dp))
-            showLocationInfoContent(note)
+            LocationAndTimeText(note.createTime.toTime(), modifier = Modifier.padding(start = 2.dp))
+            ShowLocationInfoContent(note)
         }
     }
     ActionBottomSheet(navHostController, noteShowBean, show = openBottomSheet) {
@@ -91,7 +82,7 @@ fun NoteCard(noteShowBean: NoteShowBean, navHostController: NavHostController, m
 }
 
 @Composable
-fun showLocationInfoContent(note: Note?, modifier: Modifier = Modifier) {
+fun ShowLocationInfoContent(note: Note?, modifier: Modifier = Modifier) {
     if (note?.locationInfo?.isBlank() == false) {
         note.locationInfo?.let {
             Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -101,42 +92,19 @@ fun showLocationInfoContent(note: Note?, modifier: Modifier = Modifier) {
                     modifier = Modifier.size(12.dp),
                     tint = MaterialTheme.colorScheme.outline
                 )
-                locationAndTimeText(it)
+                LocationAndTimeText(it)
             }
         }
     }
 }
 
 @Composable
-fun locationAndTimeText(text: String, modifier: Modifier = Modifier) {
+fun LocationAndTimeText(text: String, modifier: Modifier = Modifier) {
     Text(
         modifier = modifier,
         text = text,
         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
         color = MaterialTheme.colorScheme.outline,
     )
-}
-
-@Composable
-private fun tagContent(filterTagList: List<Tag>, navHostController: NavHostController, from: NoteCardFrom = NoteCardFrom.COMMON) {
-    LazyRow {
-        filterTagList.forEachIndexed { index, tag ->
-            item(tag.tag) {
-                val startPadding = if (index == 0) 0.dp else 6.dp
-                Text(tag.tag,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier
-                        .padding(horizontal = startPadding)
-                        .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.1f), shape = RoundedCornerShape(4.dp))
-                        .clickable {
-                            if (from == NoteCardFrom.COMMON) {
-                                navHostController.navigate(Screen.TagDetail(tag.tag))
-                            }
-                        }
-                )
-            }
-        }
-    }
 }
 

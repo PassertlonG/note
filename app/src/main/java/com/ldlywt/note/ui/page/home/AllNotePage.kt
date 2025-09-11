@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.rounded.Edit
@@ -43,8 +42,6 @@ import com.ldlywt.note.component.NoteCard
 import com.ldlywt.note.component.RYScaffold
 import com.ldlywt.note.state.NoteState
 import com.ldlywt.note.ui.page.LocalMemosState
-import com.ldlywt.note.ui.page.LocalMemosViewModel
-import com.ldlywt.note.ui.page.NoteViewModel
 import com.ldlywt.note.ui.page.SortTime
 import com.ldlywt.note.ui.page.input.ChatInputDialog
 import com.ldlywt.note.ui.page.router.Screen
@@ -74,7 +71,7 @@ fun AllNotesPage(
     RYScaffold(
         title = R.string.all_note.str, navController = null,
         actions = {
-            toolbar(navController) {
+            Toolbar(navController) {
                 openFilterBottomSheet = true
             }
         },
@@ -142,20 +139,7 @@ fun AllNotesPage(
 }
 
 @Composable
-private fun toolbar(navController: NavHostController, filterBlock: () -> Unit) {
-    IconButton(
-        onClick = {
-            navController.navigate(route = Screen.LocationList) {
-                launchSingleTop = true
-            }
-        }
-    ) {
-        Icon(
-            contentDescription = R.string.location_info.str,
-            imageVector = Icons.Outlined.LocationOn,
-            tint = SaltTheme.colors.text
-        )
-    }
+private fun Toolbar(navController: NavHostController, filterBlock: () -> Unit) {
     IconButton(
         onClick = {
             navController.navigate(route = Screen.TagList) {
@@ -202,7 +186,7 @@ fun HomeFilterBottomSheet(show: Boolean, onDismissRequest: () -> Unit) {
     val sheetState = rememberModalBottomSheetState()
 
     if (show) {
-        ModalBottomSheet(onDismissRequest = onDismissRequest , sheetState = sheetState) {
+        ModalBottomSheet(onDismissRequest = onDismissRequest, sheetState = sheetState) {
             Column(Modifier.fillMaxWidth()) {
                 TextButton(modifier = Modifier.fillMaxWidth(), onClick = {
                     scope.launch {

@@ -1,10 +1,6 @@
 package com.ldlywt.note.ui.page.input
 
-import android.content.ActivityNotFoundException
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,10 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddLocation
 import androidx.compose.material.icons.filled.Tag
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Send
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material3.DropdownMenu
@@ -34,7 +27,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,14 +37,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
-import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.ldlywt.note.R
 import com.ldlywt.note.bean.Note
@@ -61,12 +51,9 @@ import com.ldlywt.note.component.PIconButton
 import com.ldlywt.note.ui.page.LocalMemosViewModel
 import com.ldlywt.note.ui.page.LocalTags
 import com.ldlywt.note.ui.page.home.clickable
-import com.ldlywt.note.utils.handlePickFiles
 import com.ldlywt.note.utils.str
-import com.ldlywt.note.utils.toast
 import com.moriafly.salt.ui.SaltTheme
 import kotlinx.coroutines.launch
-import java.io.File
 
 @Composable
 fun ChatInputDialog(
@@ -81,37 +68,12 @@ fun ChatInputDialog(
     val coroutineScope = rememberCoroutineScope()
     val focusRequester = remember { FocusRequester() }
     var text: TextFieldValue by remember { mutableStateOf(TextFieldValue("")) }
-    val context = LocalContext.current
     var tagMenuExpanded by remember { mutableStateOf(false) }
-    var locationMenuExpanded by remember { mutableStateOf(false) }
-    var photoImageUri by remember { mutableStateOf<Uri?>(null) }
+
     val tagList = LocalTags.current.filterNot { it.isCityTag }
     val memosViewModel = LocalMemosViewModel.current
     val memoInputViewModel = hiltViewModel<MemoInputViewModel>()
-    val locationInfoList by memosViewModel.getAllLocationInfo().collectAsState(initial = emptyList())
 
-    val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
-        if (success) {
-            photoImageUri?.let {
-                coroutineScope.launch {
-                    handlePickFiles(setOf(it)) {
-                        memoInputViewModel.uploadAttachments.addAll(it)
-                    }
-                }
-            }
-        }
-    }
-
-    // 创建一个 launcher，用于选择多张图片
-    val pickMultipleMedia = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickMultipleVisualMedia(3) // 最多选择 3 张图片
-    ) { uris ->
-        coroutineScope.launch {
-            handlePickFiles(uris.toSet()) {
-                memoInputViewModel.uploadAttachments.addAll(it)
-            }
-        }
-    }
 
     fun submit() = coroutineScope.launch {
         softwareKeyboardController?.hide()
@@ -175,46 +137,7 @@ fun ChatInputDialog(
         }
     }
 
-    @Composable
-    fun LocationButton(locationList: List<String>) {
-        if (locationList.isEmpty()) {
-            PIconButton(
-                imageVector = Icons.Filled.AddLocation,
-                contentDescription = stringResource(R.string.location),
-            ) {
-                text = text.copy(
-                    text.text.replaceRange(text.selection.min, text.selection.max, "@"), TextRange(text.selection.min + 1)
-                )
-            }
-        } else {
-            Box {
-                DropdownMenu(
-                    expanded = locationMenuExpanded, onDismissRequest = { locationMenuExpanded = false }, properties = PopupProperties(focusable = false)
-                ) {
-                    locationList.forEach { txt ->
-                        DropdownMenuItem(
-                            text = { Text(txt) },
-                            onClick = {
-                                val tagText = " @${txt}"
-                                text = text.copy(
-                                    text.text.replaceRange(
-                                        text.selection.min, text.selection.max, tagText
-                                    ), TextRange(text.selection.min + tagText.length)
-                                )
-                                locationMenuExpanded = false
-                            },
-                        )
-                    }
-                }
-                PIconButton(
-                    imageVector = Icons.Filled.AddLocation,
-                    contentDescription = stringResource(R.string.location),
-                ) {
-                    locationMenuExpanded = !locationMenuExpanded
-                }
-            }
-        }
-    }
+
 
     if (isShow) {
         Box(
@@ -271,30 +194,6 @@ fun ChatInputDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     TagButton(tagList)
-                    LocationButton(locationInfoList)
-                    PIconButton(
-                        imageVector = Icons.Outlined.Image,
-                        contentDescription = stringResource(R.string.add_image),
-                    ) {
-                        pickMultipleMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    }
-                    PIconButton(
-                        imageVector = Icons.Outlined.PhotoCamera,
-                        contentDescription = stringResource(R.string.take_photo),
-                    ) {
-                        try {
-                            val imagesFolder = File(context.cacheDir, "capture_picture")
-                            if (!imagesFolder.exists()) {
-                                imagesFolder.mkdirs()
-                            }
-                            val file = File.createTempFile("capture_picture_", ".jpg", imagesFolder)
-                            val uri = FileProvider.getUriForFile(context, context.packageName + ".provider", file)
-                            photoImageUri = uri
-                            takePhoto.launch(uri)
-                        } catch (e: ActivityNotFoundException) {
-                            toast(e.localizedMessage ?: "Unable to take picture.")
-                        }
-                    }
 
                     Spacer(modifier = Modifier.weight(1f))
                     PIconButton(

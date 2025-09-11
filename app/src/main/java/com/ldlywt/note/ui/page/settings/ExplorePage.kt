@@ -22,9 +22,8 @@ import com.ldlywt.note.R
 import com.ldlywt.note.bean.Note
 import com.ldlywt.note.component.DraggableCard
 import com.ldlywt.note.component.EmptyComponent
-import com.ldlywt.note.component.ImageCard
-import com.ldlywt.note.component.locationAndTimeText
-import com.ldlywt.note.component.showLocationInfoContent
+import com.ldlywt.note.component.LocationAndTimeText
+import com.ldlywt.note.component.ShowLocationInfoContent
 import com.ldlywt.note.ui.page.LocalMemosState
 import com.ldlywt.note.ui.page.router.Screen
 import com.ldlywt.note.ui.page.router.debouncedPopBackStack
@@ -120,12 +119,9 @@ fun ExploreMemoCard(
             navHostController.navigate(Screen.TagDetail(it))
         })
         Spacer(modifier = Modifier.height(12.dp))
-        if (note.attachments.isNotEmpty()) {
-            ImageCard(note, navHostController)
-            Spacer(modifier = Modifier.height(12.dp))
-        }
+
         Spacer(modifier = Modifier.weight(1f))
-        locationAndTimeText(note.createTime.toTime(), modifier = Modifier.padding(start = 2.dp))
-        showLocationInfoContent(note)
+        LocationAndTimeText(note.createTime.toTime(), modifier = Modifier.padding(start = 2.dp))
+        ShowLocationInfoContent(note)
     }
 }

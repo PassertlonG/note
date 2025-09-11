@@ -29,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
@@ -70,7 +69,6 @@ fun CalenderPage(navController: NavHostController) {
     val today = remember { LocalDate.now() }
     var currentLocalDate by remember { mutableStateOf(LocalDate.now()) }
     val filterList: SnapshotStateList<NoteShowBean> = remember { mutableStateListOf<NoteShowBean>() }
-    val scope = rememberCoroutineScope()
 
     val calendarState: CalendarState = rememberCalendarState(
         startMonth = startMonth,
@@ -110,7 +108,9 @@ fun CalenderPage(navController: NavHostController) {
                             Day(day, today, hasScheme = hasScheme, isSelected = currentLocalDate == day.date) { calendarDay: CalendarDay ->
                                 currentLocalDate = calendarDay.date
                             }
+
                         },
+
                         monthHeader = {
                             MonthHeader(daysOfWeek = daysOfWeek)
                         },
@@ -171,8 +171,14 @@ fun IndexTopBar(
             }
         },
         actions = {
-            IconButton(onClick = { navigateToToday() }) {
-                Box(modifier = Modifier.wrapContentSize(), contentAlignment = Alignment.Center) {
+            IconButton(onClick = {
+
+                navigateToToday()
+            }) {
+                Box(
+                    modifier = Modifier.wrapContentSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Icon(
                         imageVector = Icons.Rounded.CalendarToday, contentDescription = "Today", tint = SaltTheme.colors.text
                     )

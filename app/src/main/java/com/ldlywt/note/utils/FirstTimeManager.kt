@@ -109,6 +109,7 @@ fun FirstTimeWarmDialog(block: () -> Unit) {
 
 
 @Composable
+@Deprecated("待移除")
 fun TipsDialog(block: () -> Unit) {
     AlertDialog(
         containerColor = SaltTheme.colors.subBackground,

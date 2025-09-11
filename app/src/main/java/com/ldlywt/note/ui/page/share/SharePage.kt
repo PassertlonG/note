@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -26,27 +25,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.navigation.NavHostController
 import com.ldlywt.note.R
 import com.ldlywt.note.bean.NoteShowBean
-import com.ldlywt.note.component.ImageCard
 import com.ldlywt.note.component.RYScaffold
-import com.ldlywt.note.component.locationAndTimeText
-import com.ldlywt.note.component.showLocationInfoContent
+import com.ldlywt.note.component.LocationAndTimeText
+import com.ldlywt.note.component.ShowLocationInfoContent
+import com.ldlywt.note.ui.page.LocalMemosViewModel
 import com.ldlywt.note.utils.lunchIo
 import com.ldlywt.note.utils.str
 import com.ldlywt.note.utils.toTime
-import com.ldlywt.note.ui.page.LocalMemosViewModel
 import com.moriafly.salt.ui.SaltTheme
-import com.moriafly.salt.ui.UnstableSaltApi
 import com.smarttoolfactory.screenshot.ScreenshotBox
 import com.smarttoolfactory.screenshot.rememberScreenshotState
 import dev.jeziellago.compose.markdowntext.MarkdownText
@@ -92,14 +87,10 @@ fun SharePage(noteId: Long, navController: NavHostController) {
                                     .padding(12.dp)
                             ) {
                                 val note = it.note
-                                MarkdownText(markdown = note.content, style = SaltTheme.textStyles.paragraph.copy(fontSize = 15.sp, lineHeight = 24.sp)){}
-                                if (note.attachments.isNotEmpty()) {
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    ImageCard(note, null)
-                                }
+                                MarkdownText(markdown = note.content, style = SaltTheme.textStyles.paragraph.copy(fontSize = 15.sp, lineHeight = 24.sp)) {}
                                 Spacer(modifier = Modifier.height(8.dp))
-                                locationAndTimeText(note.createTime.toTime(), modifier = Modifier.padding(start = 2.dp))
-                                showLocationInfoContent(note)
+                                LocationAndTimeText(note.createTime.toTime(), modifier = Modifier.padding(start = 2.dp))
+                                ShowLocationInfoContent(note)
                             }
                         }
                         Spacer(modifier = Modifier.height(20.dp))

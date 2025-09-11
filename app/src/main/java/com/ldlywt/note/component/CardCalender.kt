@@ -18,7 +18,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,9 +36,7 @@ fun CardCalender(
 ) {
 
     var openBottomSheet by rememberSaveable { mutableStateOf(false) }
-    val context = LocalContext.current
     val note = noteShowBean.note
-    val tags = noteShowBean.tagList
 
 
     Card(
@@ -76,12 +73,8 @@ fun CardCalender(
             MarkdownText(markdown = note.content, style = SaltTheme.textStyles.paragraph.copy(fontSize = 15.sp, lineHeight = 24.sp), onTagClick = {
                 navHostController.navigate(Screen.TagDetail(it))
             })
-            if (note.attachments.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                ImageCard(note, navHostController)
-            }
             Spacer(modifier = Modifier.height(8.dp))
-            showLocationInfoContent(note)
+            ShowLocationInfoContent(note)
 //            val filterTagList = tags.filterNot { it.tag.isBlank() || it.isCityTag }
 //            if (filterTagList.isNotEmpty()) {
 //                Spacer(modifier = Modifier.height(4.dp))

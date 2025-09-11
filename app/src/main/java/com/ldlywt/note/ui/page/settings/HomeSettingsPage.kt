@@ -17,54 +17,33 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.Fingerprint
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Label
 import androidx.compose.material.icons.outlined.LineStyle
-import androidx.compose.material.icons.outlined.Photo
-import androidx.compose.material.icons.outlined.TipsAndUpdates
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastSumBy
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
-import com.google.android.material.color.DynamicColors
 import com.ldlywt.note.R
 import com.ldlywt.note.component.ItemPopup
 import com.ldlywt.note.ui.page.LocalMemosState
 import com.ldlywt.note.ui.page.LocalTags
-import com.ldlywt.note.ui.page.data.DataManagerViewModel
-import com.ldlywt.note.ui.page.main.MainActivity
-import com.ldlywt.note.ui.page.router.Screen
-import com.ldlywt.note.utils.Constant
 import com.ldlywt.note.utils.SettingsPreferences
-import com.ldlywt.note.utils.TipsDialog
-import com.ldlywt.note.utils.lunchIo
 import com.ldlywt.note.utils.str
 import com.ldlywt.note.utils.toYYMMDD
-import com.ldlywt.note.utils.toast
-import com.moriafly.salt.ui.Item
-import com.moriafly.salt.ui.ItemSwitcher
 import com.moriafly.salt.ui.ItemTitle
 import com.moriafly.salt.ui.RoundedColumn
 import com.moriafly.salt.ui.SaltTheme
@@ -105,23 +84,15 @@ data class SettingsBean(val title: Int, val imageVector: ImageVector, val onClic
 @OptIn(UnstableSaltApi::class)
 @Composable
 fun SettingsPreferenceScreen(navController: NavHostController) {
-    val dataViewModel = hiltViewModel<DataManagerViewModel>()
 
-    val context = LocalContext.current
     val themeModePopupMenuState = rememberPopupState()
     val maxLinePopupMenuState = rememberPopupState()
-    val settingsViewModel = hiltViewModel<SettingsViewModel>()
-    val biometricAuthState by settingsViewModel.biometricAuthState.collectAsState()
-    var showWarnDialog by rememberSaveable { mutableStateOf(false) }
-    val dynamicColor by SettingsPreferences.dynamicColor.collectAsState(false)
+
     val themeMode by SettingsPreferences.themeMode.collectAsState(SettingsPreferences.ThemeMode.SYSTEM)
     val maxLine by SettingsPreferences.cardMaxLine.collectAsState(SettingsPreferences.CardMaxLineMode.MAX_LINE)
     val scope = rememberCoroutineScope()
 
-    val settingList = listOf(
-        SettingsBean(R.string.random_walk, Icons.Outlined.Explore) { navController.navigate(Screen.RandomWalk) },
-        SettingsBean(R.string.gallery, Icons.Outlined.Photo) { navController.navigate(Screen.Gallery) },
-    )
+
 
     LazyColumn(
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -138,21 +109,6 @@ fun SettingsPreferenceScreen(navController: NavHostController) {
             item {
                 RoundedColumn {
                     ItemTitle(text = stringResource(R.string.user_interface))
-                    if (DynamicColors.isDynamicColorAvailable()) {
-                        ItemSwitcher(
-                            state = dynamicColor,
-                            onChange = { checked ->
-                                scope.launch {
-                                    SettingsPreferences.changeDynamicColor(checked)
-                                }
-                            },
-                            text = stringResource(R.string.dynamic_color_switcher_text),
-                            sub = stringResource(R.string.dynamic_color_switcher_sub),
-                            iconPainter = painterResource(id = R.drawable.color),
-                            iconPaddingValues = PaddingValues(all = 1.7.dp),
-                            iconColor = SaltTheme.colors.text,
-                        )
-                    }
                     ItemPopup(
                         state = themeModePopupMenuState,
                         iconPainter = painterResource(id = R.drawable.app_theme),
@@ -221,86 +177,10 @@ fun SettingsPreferenceScreen(navController: NavHostController) {
                 }
             }
 
-            item {
-                RoundedColumn {
-                    ItemTitle(text = stringResource(R.string.safe))
-                    ItemSwitcher(
-                        state = biometricAuthState,
-                        iconPainter = rememberVectorPainter(Icons.Outlined.Fingerprint),
-                        iconColor = SaltTheme.colors.text,
-                        onChange = {
-                            settingsViewModel.showBiometricPrompt(context as MainActivity)
-                        },
-                        text = R.string.biometric.str
-                    )
-                    Item(
-                        onClick = {
-                            navController.navigate(Screen.DataManager)
-                        },
-                        text = R.string.local_data_manager.str,
-                        iconPainter = rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_database))
-                    )
 
-                    settingList.forEachIndexed { index, it ->
-                        Item(
-                            onClick = {
-                                it.onClick()
-                            },
-                            text = it.title.str,
-                            iconPainter = rememberVectorPainter(it.imageVector),
-                        )
-                    }
-
-                    Item(
-                        onClick = {
-                            lunchIo {
-                                dataViewModel.fixTag()
-                                toast(R.string.excute_success.str)
-                            }
-                        },
-                        text = R.string.tag_fix.str,
-                        iconPainter = rememberVectorPainter(Icons.Outlined.Label),
-                    )
-
-                }
-            }
-
-            item {
-                RoundedColumn {
-                    ItemTitle(text = stringResource(R.string.other))
-                    Item(
-                        onClick = {
-                            showWarnDialog = true
-                        },
-                        text = stringResource(id = R.string.warm_reminder),
-                        iconPainter = rememberVectorPainter(image = Icons.Outlined.TipsAndUpdates),
-                        iconColor = SaltTheme.colors.text,
-                        iconPaddingValues = PaddingValues(all = 1.5.dp)
-                    )
-                    Item(
-                        onClick = {
-                            Constant.startGithubReleaseUrl(context)
-                        },
-                        text = R.string.new_version.str,
-                        iconPainter = rememberVectorPainter(Icons.Outlined.Download),
-                    )
-
-                    Item(
-                        onClick = {
-                            navController.navigate(Screen.MoreInfo) { launchSingleTop = true }
-                        },
-                        text = stringResource(id = R.string.other),
-                        iconPainter = rememberVectorPainter(image = Icons.Outlined.Info),
-                        iconColor = SaltTheme.colors.text,
-                        iconPaddingValues = PaddingValues(all = 1.5.dp)
-                    )
-                }
-            }
         })
 
-    if (showWarnDialog) {
-        TipsDialog(block = { showWarnDialog = false })
-    }
+
 }
 
 @Composable
@@ -312,24 +192,24 @@ fun SettingsHeadLayout() {
     Row {
         val modifier = Modifier.weight(1f)
 
-        boxText(
+        BoxText(
             modifier, memos.size.toString(), R.string.all_note.str
         )
-        boxText(
+        BoxText(
             modifier, memos.fastSumBy { it.note.noteTitle?.length ?: (0 + it.note.content.length) }.toString(), R.string.characters.str
         )
-        boxText(
+        BoxText(
             modifier, memos.map { it.note.createTime.toYYMMDD() }.toSet().size.toString(), R.string.dyas.str
         )
 
-        boxText(
+        BoxText(
             modifier, tagList.size.toString(), R.string.tag.str
         )
     }
 }
 
 @Composable
-private fun boxText(modifier: Modifier, title: String, desc: String) {
+private fun BoxText(modifier: Modifier, title: String, desc: String) {
 
     Column(
         modifier = modifier.wrapContentWidth(Alignment.CenterHorizontally),
